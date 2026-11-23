@@ -18,8 +18,7 @@ NEXT_STEP: M9 — read .overnight/last_job.txt + tail -n 40 of its log (precompu
 - Manifest: data/landmarks/manifest.parquet (clip_id,label,signer,n_frames,hand_rate,slot0/1_rate,pose_rate,ok). Failures: logs/landmark_failures.jsonl.
 - MediaPipe models: models/mediapipe/hand_landmarker.task, pose_landmarker_full.task (float16 latest).
 - API: `make api` (uvicorn :8000, run from root); `make demo` writes web/demo (gitignored); `make simulate`. Session is pure sync (state.py); main.py runs generation as a task via take_generation_request/on_options.
-- LLM: config llm.model ai/gemma3:4B-Q4_K_M; env LLM_URL/LLM_MODEL override (wire via compose models: endpoint_var/model_var in M8). Cold load ~10 s, API warms at startup.
+- LLM: config llm.model ai/gemma3:4B-Q4_K_M; env LLM_URL/LLM_MODEL override (wire via compose models: endpoint_var/model_var in M8). Cold load ~10 s, API warms at startup. Precompute: scripts/precompute_sentences.py (--limit N for timing); ~0.6 s/item at 2 concurrent, ~5% fall back (not cached).
 - TTS: `make tts` (:8001, needs `make tts-model` once); POST /tts, GET /tts/audio/<sha1>.wav, /tts/speak?text=, /tts/health. Env TTS_URL (API→TTS, compose http://tts:8001), TTS_MODEL_DIR/TTS_CACHE_DIR. tts/Dockerfile needs build context = repo root (copies config.yaml); not built yet (M8). WS error events with source:"tts" = text-only mode.
 - Compose: only :8080 + :5050 published; api mounts ./data (sentence cache shared with host scripts), tts cache = named volume; `make up` = web-vendor+demo+build; make simulate -> :8080, simulate-dev -> :8000.
 - Web: `make web-vendor` (fills gitignored web/vendor, web/models), `make web-dev` (nginx container :8080 → host api/tts), `make test-video` (docs/test_clip.y4m), `make e2e` (skips if :8080 down). 15 CPU cores, 24 GB RAM.
-- Precompute: scripts/precompute_sentences.py (--limit N for timing); ~0.6 s/item at 2 concurrent, ~5% fall back (not cached).
