@@ -37,3 +37,4 @@
 - 2026-11-24 api bind-mounts ./data (sentence cache persists on host, shared with M9 precompute); tts cache is a named volume — cache survives rebuilds.
 - 2026-11-24 nginx template + web/vendor, web/models, web/demo baked into the web image (build fails fast if missing); `make up` runs web-vendor + demo first.
 - 2026-11-24 `make simulate` targets the compose stack (:8080); `make simulate-dev` keeps the host :8000/:8001 variant.
+- 2026-11-24 precompute job runs 2 passes and tolerates <=10% fallback per pass — gemma3 4B emits non-Bangla script ~5% of the time; pass 2 retries those keys

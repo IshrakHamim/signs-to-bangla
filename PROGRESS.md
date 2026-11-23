@@ -1,6 +1,6 @@
-STATUS: WORKING
+STATUS: JOB
 CURRENT_MILESTONE: M9
-NEXT_STEP: M9 — time scripts/precompute_sentences.py on ~10 pairs vs host LLM (2 concurrent, resumable, progress/100), then write .overnight/job.sh for all 60 singles + 3,540 pairs; then README, MORNING_REPORT, tag v1.0.
+NEXT_STEP: M9 — read .overnight/last_job.txt + tail -n 40 of its log (precompute job, ~40-70 min); check cache rows (sqlite3 data/sentence_cache.sqlite 'select count(*) from sentences' ≈3600); then README, run all tests, docker compose down, MORNING_REPORT.md, git tag v1.0, STATUS: ALL_DONE.
 ## Done
 - M0 bootstrap: torch MPS=True, mediapipe OK, MLflow /health OK on :5050, docker models gemma3:4B-Q4_K_M + qwen3:8B-Q4_K_M pulled
 - M1 data: 9,307 clips / 60 words / 18 signers (exact match); labels.json, split.json (val U1,U2; test U4,U8), DATASET_NOTES.md
@@ -22,3 +22,4 @@ NEXT_STEP: M9 — time scripts/precompute_sentences.py on ~10 pairs vs host LLM 
 - TTS: `make tts` (:8001, needs `make tts-model` once); POST /tts, GET /tts/audio/<sha1>.wav, /tts/speak?text=, /tts/health. Env TTS_URL (API→TTS, compose http://tts:8001), TTS_MODEL_DIR/TTS_CACHE_DIR. tts/Dockerfile needs build context = repo root (copies config.yaml); not built yet (M8). WS error events with source:"tts" = text-only mode.
 - Compose: only :8080 + :5050 published; api mounts ./data (sentence cache shared with host scripts), tts cache = named volume; `make up` = web-vendor+demo+build; make simulate -> :8080, simulate-dev -> :8000.
 - Web: `make web-vendor` (fills gitignored web/vendor, web/models), `make web-dev` (nginx container :8080 → host api/tts), `make test-video` (docs/test_clip.y4m), `make e2e` (skips if :8080 down). 15 CPU cores, 24 GB RAM.
+- Precompute: scripts/precompute_sentences.py (--limit N for timing); ~0.6 s/item at 2 concurrent, ~5% fall back (not cached).

@@ -108,3 +108,10 @@ def test_dead_endpoint_falls_back_fast():
     t0 = time.perf_counter()
     o = run(svc.generate([0, 22], ["বাবা", "চা"]))
     assert o.source == "fallback" and len(o.sentences) == 4 and time.perf_counter() - t0 < 5
+
+
+def test_precompute_combos_cover_singles_and_ordered_pairs():
+    from scripts.precompute_sentences import all_combos
+    combos = all_combos(60)
+    assert len(combos) == 60 + 3540 and len(set(combos)) == len(combos)
+    assert combos[:2] == [(0,), (1,)] and (3, 1) in combos and (1, 3) in combos and (2, 2) not in combos
