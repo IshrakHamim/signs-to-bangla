@@ -21,3 +21,4 @@ __pycache__/
 *.pt
 docs/*.y4m
 data/video_aspect.json
+web/demo/

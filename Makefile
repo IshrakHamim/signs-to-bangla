@@ -2,7 +2,7 @@
 PY := uv run python
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup data landmarks train export up down test simulate e2e mlflow
+.PHONY: setup data landmarks train export demo api up down test simulate e2e mlflow
 
 setup:
 	uv venv --python 3.11
@@ -24,6 +24,12 @@ export:
 	$(PY) -m signs.export
 	$(PY) -m signs.register
 	$(PY) scripts/pull_champion.py
+
+demo:
+	$(PY) scripts/make_demo_sequences.py
+
+api:
+	uv run uvicorn api.app.main:app --port 8000
 
 mlflow:
 	docker compose up -d mlflow

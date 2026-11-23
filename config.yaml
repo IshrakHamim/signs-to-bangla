@@ -63,6 +63,12 @@ tts:
 choosing:
   confirm_frames: 20
 
+session:
+  default_aspect: 1.7778     # frame width / height when the client does not send "aspect"
+  generating_timeout_ms: 8000  # stuck generation -> fallback sentences
+  choosing_timeout_ms: 60000   # no choice -> back to IDLE
+  speaking_timeout_ms: 8000    # SPEAKING -> IDLE if the client never reports "spoken"
+
 ports:
   web: 8080
   api: 8000

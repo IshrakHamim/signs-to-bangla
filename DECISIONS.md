@@ -17,3 +17,8 @@
 - 2026-11-24 Transformer uses pre-norm layers, GELU, learned positional embedding, no padding mask (fixed 64 frames) — standard stable setup; nested-tensor fast path off for ONNX export.
 - 2026-11-24 Held-out (120 ep, 2.4 s/epoch) and final runs took < 3 min each, so they ran in the foreground instead of as overnight jobs (rule: 2–8 min commands run foreground).
 - 2026-11-24 ONNX via legacy TorchScript exporter (dynamo=False): onnxscript not installed and not needed; parity 3.3e-6. Registered with save_as_external_data=False so model.onnx is one self-contained file.
+- 2026-11-24 Segmenter keeps the 12 trailing rest frames in the classified sign (training clips include hands going down; 266 vs 257 of 300 test clips correct) and applies min_sign_frames to the active part only.
+- 2026-11-24 Frame messages may carry optional "aspect" (W/H, default 1.7778 from config session.default_aspect); hands are re-slotted server-side with assign_hands so the client can send raw detections.
+- 2026-11-24 SPEAKING ends on client {"type":"spoken"} or speaking_timeout_ms; CHOOSING/GENERATING also time out (GENERATING → fallback options). Timeouts use client frame timestamps. After a choice/undo/reset the segmenter needs 3 rest frames before a new sign (finger gestures never become signs).
+- 2026-11-24 audio_url = /tts/speak?text=<urlencoded> (TTS service implements it in M6); sentences.py ships template fallback only until M5.
+- 2026-11-24 web/demo/*.json (8 U8 clips: Father, Mother, Tea, Rice, Brother, Mango, Doctor, Sister) are gitignored — derived landmark data, licence forbids redistribution; regenerate with `make demo`.
