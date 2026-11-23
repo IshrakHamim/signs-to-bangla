@@ -50,7 +50,7 @@ segmenter:
 llm:
   host_endpoint: http://localhost:12434/engines/v1
   container_endpoint: http://model-runner.docker.internal/engines/v1
-  model: ai/qwen3:8B-Q4_K_M
+  model: ai/gemma3:4B-Q4_K_M
   temperature: 0.7
   retry_temperature: 0.3
   max_tokens: 400

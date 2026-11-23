@@ -23,8 +23,11 @@ CFG = load_config()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.classifier = Classifier(ROOT / CFG["paths"]["champion"])
-    app.state.sentences = SentenceService()
+    app.state.sentences = SentenceService.from_config(CFG, ROOT)
+    warm = asyncio.create_task(app.state.sentences.warm_up())  # load the LLM before the first sentence
     yield
+    warm.cancel()
+    await app.state.sentences.aclose()
 
 
 app = FastAPI(title="Signs to Bangla", lifespan=lifespan)

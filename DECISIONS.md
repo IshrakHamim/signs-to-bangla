@@ -22,3 +22,5 @@
 - 2026-11-24 SPEAKING ends on client {"type":"spoken"} or speaking_timeout_ms; CHOOSING/GENERATING also time out (GENERATING → fallback options). Timeouts use client frame timestamps. After a choice/undo/reset the segmenter needs 3 rest frames before a new sign (finger gestures never become signs).
 - 2026-11-24 audio_url = /tts/speak?text=<urlencoded> (TTS service implements it in M6); sentences.py ships template fallback only until M5.
 - 2026-11-24 web/demo/*.json (8 U8 clips: Father, Mother, Tea, Rice, Brother, Mango, Doctor, Sister) are gitignored — derived landmark data, licence forbids redistribution; regenerate with `make demo`.
+- 2026-11-24 LLM = ai/gemma3:4B-Q4_K_M over qwen3:8B — on 5 combos (logs/compare_llms.txt) Gemma's Bangla is more colloquial and gets idioms right (চোখ ওঠা = conjunctivitis; Qwen read it as "lift the eye"), and is ~0.8 s warm vs 3–8 s.
+- 2026-11-24 LLM requests use response_format json_object; validation allows <= 12 words (spec 8 + slack) and >= 70% Bangla characters; regenerate avoids up to 24 previously shown options per word key (in-memory LRU), never cached. API warms the LLM at startup (cold load ~10 s).

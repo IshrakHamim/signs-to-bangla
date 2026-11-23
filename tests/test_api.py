@@ -12,8 +12,12 @@ pytestmark = pytest.mark.skipif(not (ROOT / "models/champion/model.onnx").exists
 
 @pytest.fixture(scope="module")
 def client():
-    from api.app.main import app
+    from api.app.llm import LLMClient
+    from api.app.main import CFG, app
+    from api.app.sentences import SentenceService
     with TestClient(app) as c:
+        # Deterministic: no cache, dead LLM endpoint -> template fallback.
+        app.state.sentences = SentenceService(LLMClient(CFG["llm"], url="http://127.0.0.1:9/v1"))
         yield c
 
 
