@@ -1,0 +1,21 @@
+{
+  "env": {
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1",
+    "CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(sudo:*)",
+      "Bash(sudo *)",
+      "Bash(git push:*)",
+      "Bash(git push *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.claude/**)",
+      "Edit(~/.claude/**)",
+      "Edit(~/.ssh/**)"
+    ]
+  }
+}

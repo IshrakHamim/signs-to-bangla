@@ -1,0 +1,8 @@
+.overnight/
+logs/
+data/raw/
+data/landmarks/
+data/*.sqlite
+models/
+mlflow/
+.venv/
