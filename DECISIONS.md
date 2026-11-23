@@ -38,3 +38,4 @@
 - 2026-11-24 nginx template + web/vendor, web/models, web/demo baked into the web image (build fails fast if missing); `make up` runs web-vendor + demo first.
 - 2026-11-24 `make simulate` targets the compose stack (:8080); `make simulate-dev` keeps the host :8000/:8001 variant.
 - 2026-11-24 precompute job runs 2 passes and tolerates <=10% fallback per pass — gemma3 4B emits non-Bangla script ~5% of the time; pass 2 retries those keys
+- 2026-11-24 Precompute job exit 1 was the >10-failures guard on the small pass-2 retry (19/47); ran a 3rd pass by hand, 8 pairs left uncached (live LLM/fallback at runtime) — not worth more retries

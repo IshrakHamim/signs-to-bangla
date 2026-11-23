@@ -1,6 +1,6 @@
-STATUS: JOB
+STATUS: ALL_DONE
 CURRENT_MILESTONE: M9
-NEXT_STEP: M9 — read .overnight/last_job.txt + tail -n 40 of its log (precompute job, ~40-70 min); check cache rows (sqlite3 data/sentence_cache.sqlite 'select count(*) from sentences' ≈3600); then README, run all tests, docker compose down, MORNING_REPORT.md, git tag v1.0, STATUS: ALL_DONE.
+NEXT_STEP: none — v1.0 tagged; see MORNING_REPORT.md
 ## Done
 - M0 bootstrap: torch MPS=True, mediapipe OK, MLflow /health OK on :5050, docker models gemma3:4B-Q4_K_M + qwen3:8B-Q4_K_M pulled
 - M1 data: 9,307 clips / 60 words / 18 signers (exact match); labels.json, split.json (val U1,U2; test U4,U8), DATASET_NOTES.md
@@ -11,6 +11,7 @@ NEXT_STEP: M9 — read .overnight/last_job.txt + tail -n 40 of its log (precompu
 - M6 TTS: mms-tts-ben CPU 0.16–0.21 s/sentence (logs/tts_times.txt), WAV 16 kHz cached tts/cache/<sha1>.wav; API pre-synthesises 4 options in parallel (~0.7 s); simulate fetches 4 valid WAVs; 48 tests pass
 - M7 web: index.html/app.js/fingers.js/style.css; MediaPipe tasks-vision 1.2.3 GPU→CPU fallback; Playwright e2e (fake camera → word, Demo বাবা+চা → speak, 0 console errors); speech start 0.49 s; 50 tests pass
 - M8 compose: web/api/tts/mlflow all healthy (api waits tts, web waits api); LLM via models: (source llm ~1.1 s in container); make simulate + Playwright e2e pass on :8080; down clean; 55 tests pass
+- M9 polish: sentence cache 3,592/3,600 (3 passes, 44 min); README + MORNING_REPORT; final 55 pass + simulate + e2e on compose; compose down; tag v1.0
 ## Notes for next session
 - Clips are frame ranges inside long videos: data/clips.parquet (clip_id, label, signer, video, start, end inclusive); rebuild with scripts/prepare_data.py.
 - Model input: clip_features(hands,hand_mask,pose,pose_mask,aspect=W/H,seq_len=64) -> (64,281); ONNX in 'features' out 'logits'; models/champion/{model.onnx,labels.json,meta.json}.
