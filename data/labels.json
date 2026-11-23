@@ -1,0 +1,422 @@
+[
+ {
+  "id": 0,
+  "word": "W1",
+  "folder": "W1-2",
+  "english": "Father",
+  "bangla": "বাবা"
+ },
+ {
+  "id": 1,
+  "word": "W2",
+  "folder": "W1-2",
+  "english": "Relatives",
+  "bangla": "আত্মীয়"
+ },
+ {
+  "id": 2,
+  "word": "W3",
+  "folder": "W3-4",
+  "english": "Brother",
+  "bangla": "ভাই"
+ },
+ {
+  "id": 3,
+  "word": "W4",
+  "folder": "W3-4",
+  "english": "Sister",
+  "bangla": "বোন"
+ },
+ {
+  "id": 4,
+  "word": "W5",
+  "folder": "W5-6",
+  "english": "Wife",
+  "bangla": "বউ"
+ },
+ {
+  "id": 5,
+  "word": "W6",
+  "folder": "W5-6",
+  "english": "Paternal uncle",
+  "bangla": "চাচা"
+ },
+ {
+  "id": 6,
+  "word": "W7",
+  "folder": "W7-8",
+  "english": "Paternal aunt",
+  "bangla": "চাচী"
+ },
+ {
+  "id": 7,
+  "word": "W8",
+  "folder": "W7-8",
+  "english": "Grandfather",
+  "bangla": "দাদা"
+ },
+ {
+  "id": 8,
+  "word": "W9",
+  "folder": "W9-10",
+  "english": "Grandmother",
+  "bangla": "দাদী"
+ },
+ {
+  "id": 9,
+  "word": "W10",
+  "folder": "W9-10",
+  "english": "Responsibility",
+  "bangla": "দায়িত্ব"
+ },
+ {
+  "id": 10,
+  "word": "W11",
+  "folder": "W11-12",
+  "english": "Brother-in-law",
+  "bangla": "দেবর"
+ },
+ {
+  "id": 11,
+  "word": "W12",
+  "folder": "W11-12",
+  "english": "Sister's husband",
+  "bangla": "দুলাভাই"
+ },
+ {
+  "id": 12,
+  "word": "W19",
+  "folder": "W19-20",
+  "english": "Daughter",
+  "bangla": "কন্যা"
+ },
+ {
+  "id": 13,
+  "word": "W20",
+  "folder": "W19-20",
+  "english": "Mother",
+  "bangla": "মা"
+ },
+ {
+  "id": 14,
+  "word": "W37",
+  "folder": "W37-38",
+  "english": "Mango",
+  "bangla": "আম"
+ },
+ {
+  "id": 15,
+  "word": "W38",
+  "folder": "W37-38",
+  "english": "Potato",
+  "bangla": "আলু"
+ },
+ {
+  "id": 16,
+  "word": "W39",
+  "folder": "W39-40",
+  "english": "Pineapple",
+  "bangla": "আনারস"
+ },
+ {
+  "id": 17,
+  "word": "W40",
+  "folder": "W39-40",
+  "english": "Grapes",
+  "bangla": "আঙুর"
+ },
+ {
+  "id": 18,
+  "word": "W41",
+  "folder": "W41-42",
+  "english": "Apple",
+  "bangla": "আপেল"
+ },
+ {
+  "id": 19,
+  "word": "W42",
+  "folder": "W41-42",
+  "english": "Biscuits",
+  "bangla": "বিস্কুট"
+ },
+ {
+  "id": 20,
+  "word": "W43",
+  "folder": "W43-44",
+  "english": "Jujube",
+  "bangla": "বরই"
+ },
+ {
+  "id": 21,
+  "word": "W44",
+  "folder": "W43-44",
+  "english": "Cake",
+  "bangla": "কেক"
+ },
+ {
+  "id": 22,
+  "word": "W45",
+  "folder": "W45-46",
+  "english": "Tea",
+  "bangla": "চা"
+ },
+ {
+  "id": 23,
+  "word": "W46",
+  "folder": "W45-46",
+  "english": "Rice",
+  "bangla": "চাল"
+ },
+ {
+  "id": 24,
+  "word": "W47",
+  "folder": "W47-48",
+  "english": "Sugar",
+  "bangla": "চিনি"
+ },
+ {
+  "id": 25,
+  "word": "W48",
+  "folder": "W47-48",
+  "english": "Chips",
+  "bangla": "চিপস"
+ },
+ {
+  "id": 26,
+  "word": "W49",
+  "folder": "W49-50",
+  "english": "Chocolate",
+  "bangla": "চকলেট"
+ },
+ {
+  "id": 27,
+  "word": "W50",
+  "folder": "W49-50",
+  "english": "Lentils",
+  "bangla": "ডাল"
+ },
+ {
+  "id": 28,
+  "word": "W91",
+  "folder": "W91-92",
+  "english": "Button",
+  "bangla": "বোতাম"
+ },
+ {
+  "id": 29,
+  "word": "W92",
+  "folder": "W91-92",
+  "english": "Cap",
+  "bangla": "টুপি"
+ },
+ {
+  "id": 30,
+  "word": "W93",
+  "folder": "W93-94",
+  "english": "Shawl",
+  "bangla": "চাদর"
+ },
+ {
+  "id": 31,
+  "word": "W94",
+  "folder": "W93-94",
+  "english": "Comb",
+  "bangla": "চিরুনি"
+ },
+ {
+  "id": 32,
+  "word": "W95",
+  "folder": "W95-96",
+  "english": "Spectacles",
+  "bangla": "চশমা"
+ },
+ {
+  "id": 33,
+  "word": "W96",
+  "folder": "W95-96",
+  "english": "Bangles",
+  "bangla": "চুড়ি"
+ },
+ {
+  "id": 34,
+  "word": "W97",
+  "folder": "W97-98",
+  "english": "Clip",
+  "bangla": "ক্লিপ"
+ },
+ {
+  "id": 35,
+  "word": "W98",
+  "folder": "W97-98",
+  "english": "Cream",
+  "bangla": "ক্রিম"
+ },
+ {
+  "id": 36,
+  "word": "W99",
+  "folder": "W99-100",
+  "english": "Data",
+  "bangla": "তথ্য"
+ },
+ {
+  "id": 37,
+  "word": "W100",
+  "folder": "W99-100",
+  "english": "Indebted",
+  "bangla": "দেনাদার"
+ },
+ {
+  "id": 38,
+  "word": "W111",
+  "folder": "W111-112",
+  "english": "Twin",
+  "bangla": "যমজ"
+ },
+ {
+  "id": 39,
+  "word": "W112",
+  "folder": "W111-112",
+  "english": "Shoe",
+  "bangla": "জুতা"
+ },
+ {
+  "id": 40,
+  "word": "W211",
+  "folder": "W211-212",
+  "english": "Toothpaste",
+  "bangla": "টুথপেস্ট"
+ },
+ {
+  "id": 41,
+  "word": "W212",
+  "folder": "W211-212",
+  "english": "T-shirt",
+  "bangla": "টি-শার্ট"
+ },
+ {
+  "id": 42,
+  "word": "W213",
+  "folder": "W213-214",
+  "english": "Tubelight",
+  "bangla": "টিউবলাইট"
+ },
+ {
+  "id": 43,
+  "word": "W214",
+  "folder": "W213-214",
+  "english": "Television",
+  "bangla": "টিভি"
+ },
+ {
+  "id": 44,
+  "word": "W215",
+  "folder": "W215-216",
+  "english": "Air conditioner",
+  "bangla": "এসি"
+ },
+ {
+  "id": 45,
+  "word": "W216",
+  "folder": "W215-216",
+  "english": "Apartment",
+  "bangla": "অ্যাপার্টমেন্ট"
+ },
+ {
+  "id": 46,
+  "word": "W217",
+  "folder": "W217-218",
+  "english": "Audio cassette",
+  "bangla": "অডিও ক্যাসেট"
+ },
+ {
+  "id": 47,
+  "word": "W218",
+  "folder": "W217-218",
+  "english": "Mirror",
+  "bangla": "আয়না"
+ },
+ {
+  "id": 48,
+  "word": "W219",
+  "folder": "W219-220",
+  "english": "Bucket",
+  "bangla": "বালতি"
+ },
+ {
+  "id": 49,
+  "word": "W220",
+  "folder": "W219-220",
+  "english": "Sand",
+  "bangla": "বালু"
+ },
+ {
+  "id": 50,
+  "word": "W351",
+  "folder": "W351-352",
+  "english": "AIDS",
+  "bangla": "এইডস"
+ },
+ {
+  "id": 51,
+  "word": "W352",
+  "folder": "W351-352",
+  "english": "Arthritis",
+  "bangla": "বাত"
+ },
+ {
+  "id": 52,
+  "word": "W353",
+  "folder": "W353-354",
+  "english": "Bandage",
+  "bangla": "ব্যান্ডেজ"
+ },
+ {
+  "id": 53,
+  "word": "W354",
+  "folder": "W353-354",
+  "english": "Capsule",
+  "bangla": "ক্যাপসুল"
+ },
+ {
+  "id": 54,
+  "word": "W355",
+  "folder": "W355-356",
+  "english": "Treatment",
+  "bangla": "চিকিৎসা"
+ },
+ {
+  "id": 55,
+  "word": "W356",
+  "folder": "W355-356",
+  "english": "Conjunctivitis",
+  "bangla": "চোখ ওঠা"
+ },
+ {
+  "id": 56,
+  "word": "W357",
+  "folder": "W357-358",
+  "english": "Dengue",
+  "bangla": "ডেঙ্গু"
+ },
+ {
+  "id": 57,
+  "word": "W358",
+  "folder": "W357-358",
+  "english": "Doctor",
+  "bangla": "ডাক্তার"
+ },
+ {
+  "id": 58,
+  "word": "W359",
+  "folder": "W359-360",
+  "english": "Bite",
+  "bangla": "দংশন"
+ },
+ {
+  "id": 59,
+  "word": "W360",
+  "folder": "W359-360",
+  "english": "Weak",
+  "bangla": "দুর্বল"
+ }
+]

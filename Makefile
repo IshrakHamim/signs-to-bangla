@@ -11,6 +11,7 @@ setup:
 
 data:
 	bash scripts/download_data.sh
+	$(PY) scripts/prepare_data.py
 
 landmarks:
 	$(PY) scripts/extract_landmarks.py
