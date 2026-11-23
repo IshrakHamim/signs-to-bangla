@@ -2,7 +2,7 @@
 PY := uv run python
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup data landmarks train export demo api tts tts-model up down test simulate e2e mlflow
+.PHONY: setup data landmarks train export demo api tts tts-model web-vendor web-dev web-dev-stop test-video up down test simulate e2e mlflow
 
 setup:
 	uv venv --python 3.11
@@ -27,6 +27,22 @@ export:
 
 demo:
 	$(PY) scripts/make_demo_sequences.py
+
+web-vendor:
+	bash scripts/vendor_web.sh
+
+# Host dev: nginx in Docker serves web/ on :8080 and proxies to `make api` (:8000) + `make tts` (:8001).
+web-dev: web-vendor
+	docker rm -f signs-web-dev >/dev/null 2>&1 || true
+	docker run -d --name signs-web-dev -p 8080:80 -v "$(CURDIR)/web:/usr/share/nginx/html:ro" \
+	  -v "$(CURDIR)/web/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro" \
+	  -e API_UPSTREAM=host.docker.internal:8000 -e TTS_UPSTREAM=host.docker.internal:8001 nginx:alpine
+
+web-dev-stop:
+	docker rm -f signs-web-dev
+
+test-video:
+	$(PY) scripts/make_test_video.py
 
 api:
 	uv run uvicorn api.app.main:app --port 8000

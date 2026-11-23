@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signs to Bangla</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Signs to Bangla <small>BdSL → বাংলা</small></h1>
+    <div class="badges">
+      <span class="badge" id="badge-word" title="sign classification">word —</span>
+      <span class="badge" id="badge-sent" title="sentence options">sentences —</span>
+      <span class="badge" id="badge-speech" title="choice to audio start">speech —</span>
+      <span class="badge" id="badge-fps">— fps</span>
+    </div>
+    <button id="demo-btn" type="button">▶ Demo</button>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main>
+    <section class="camera">
+      <div class="stage">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <svg id="ring" class="ring" viewBox="0 0 100 100" hidden>
+          <circle cx="50" cy="50" r="42" class="ring-bg"/>
+          <circle cx="50" cy="50" r="42" class="ring-fg" id="ring-fg"/>
+          <text x="50" y="62" id="ring-num">0</text>
+        </svg>
+      </div>
+      <p class="hint">Sign a word, then lower your hands. Rest ~2 s to get sentences.
+        Choose with 1–4 fingers · open palm = new options · fist = start over.
+        Keys: 1–4, 5, Esc, Backspace.</p>
+    </section>
+
+    <section class="panel">
+      <div id="status" class="status" data-state="IDLE">Starting…</div>
+      <div id="words" class="words" aria-live="polite"></div>
+      <ol id="options" class="options"></ol>
+      <div id="spoken" class="spoken" aria-live="assertive"></div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

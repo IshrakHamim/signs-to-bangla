@@ -1,6 +1,6 @@
 STATUS: WORKING
-CURRENT_MILESTONE: M7
-NEXT_STEP: M7 — web/ (index.html, app.js, fingers.js, style.css): vendor @mediapipe/tasks-vision + WASM + .task into web/vendor, web/models; webcam → landmarks → /ws/stream; finger-count chooser; plays audio_url.
+CURRENT_MILESTONE: M8
+NEXT_STEP: M8 — Dockerfiles api (python:3.11-slim, onnxruntime, champion baked) + tts (CPU torch, MMS baked), web nginx:alpine with web/nginx.conf.template (API_UPSTREAM=api:8000, TTS_UPSTREAM=tts:8001), models: LLM wiring, healthchecks; then simulate + e2e against :8080.
 ## Done
 - M0 bootstrap: torch MPS=True, mediapipe OK, MLflow /health OK on :5050, docker models gemma3:4B-Q4_K_M + qwen3:8B-Q4_K_M pulled
 - M1 data: 9,307 clips / 60 words / 18 signers (exact match); labels.json, split.json (val U1,U2; test U4,U8), DATASET_NOTES.md
@@ -9,6 +9,7 @@ NEXT_STEP: M7 — web/ (index.html, app.js, fingers.js, style.css): vendor @medi
 - M4 backend: FastAPI WS /ws/stream + REST; segmenter, state machine, ONNX classify ~1-4 ms; simulate.py OK (বাবা, চা → 4 options → speak); 32 tests pass
 - M5 LLM: gemma3:4B picked over qwen3:8B (logs/compare_llms.txt); /api/sentences uncached ~0.9 s, cached <3 ms, dead endpoint -> fallback 4 ms; 44 tests pass
 - M6 TTS: mms-tts-ben CPU 0.16–0.21 s/sentence (logs/tts_times.txt), WAV 16 kHz cached tts/cache/<sha1>.wav; API pre-synthesises 4 options in parallel (~0.7 s); simulate fetches 4 valid WAVs; 48 tests pass
+- M7 web: index.html/app.js/fingers.js/style.css; MediaPipe tasks-vision 1.2.3 GPU→CPU fallback; Playwright e2e (fake camera → word, Demo বাবা+চা → speak, 0 console errors); speech start 0.49 s; 50 tests pass
 ## Notes for next session
 - Clips are frame ranges inside long videos: data/clips.parquet (clip_id, label, signer, video, start, end inclusive); rebuild with scripts/prepare_data.py.
 - Model input: clip_features(hands,hand_mask,pose,pose_mask,aspect=W/H,seq_len=64) -> (64,281); ONNX in 'features' out 'logits'; models/champion/{model.onnx,labels.json,meta.json}.
@@ -18,4 +19,4 @@ NEXT_STEP: M7 — web/ (index.html, app.js, fingers.js, style.css): vendor @medi
 - API: `make api` (uvicorn :8000, run from root); `make demo` writes web/demo (gitignored); `make simulate`. Session is pure sync (state.py); main.py runs generation as a task via take_generation_request/on_options.
 - LLM: config llm.model ai/gemma3:4B-Q4_K_M; env LLM_URL/LLM_MODEL override (wire via compose models: endpoint_var/model_var in M8). Cold load ~10 s, API warms at startup.
 - TTS: `make tts` (:8001, needs `make tts-model` once); POST /tts, GET /tts/audio/<sha1>.wav, /tts/speak?text=, /tts/health. Env TTS_URL (API→TTS, compose http://tts:8001), TTS_MODEL_DIR/TTS_CACHE_DIR. tts/Dockerfile needs build context = repo root (copies config.yaml); not built yet (M8). WS error events with source:"tts" = text-only mode.
-- ffmpeg missing: use imageio-ffmpeg in M7. 15 CPU cores, 24 GB RAM.
+- Web: `make web-vendor` (fills gitignored web/vendor, web/models), `make web-dev` (nginx container :8080 → host api/tts), `make test-video` (docs/test_clip.y4m), `make e2e` (skips if :8080 down). 15 CPU cores, 24 GB RAM.

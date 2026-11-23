@@ -22,3 +22,6 @@ __pycache__/
 docs/*.y4m
 data/video_aspect.json
 web/demo/
+.cache/
+data/*.sqlite-*
+docs/screenshot.png
