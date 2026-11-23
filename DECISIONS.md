@@ -8,3 +8,6 @@
 - 2026-11-24 Validation signers U1, U2 = random.Random(42).sample of full signers (≥500 clips, excluding U4/U8) — deterministic; partial signers (U7, U14, U16–U18) cover ≤10 words.
 - 2026-11-24 Bangla labels uncertain/normalised: W2 আত্মীয় (PDF glyphs broken), W111 যমজ (PDF জমজ; standard spelling), W1 বাবা (PDF বাবা/আব্বা), W8 দাদা and W9 দাদী (PDF also নানা/নানী), W5 বউ, W43 বরই, W219 বালতি — chose the single most common form.
 - 2026-11-24 Unannotated videos U13W351F, U14W351F, U6W43F, U2W50F are ignored — no trial boundaries exist for them.
+- 2026-11-24 MediaPipe float16 `latest` hand_landmarker.task and pose_landmarker_full.task from storage.googleapis.com/mediapipe-models — the official Tasks models, same files for the browser in M7.
+- 2026-11-24 Landmarks stored raw (image coords) per clip as hands(T,2,21,3)/hand_mask/pose(T,9,3)/pose_mask; normalisation happens in features.py (M3) — one extraction serves any feature change.
+- 2026-11-24 Fresh landmarkers per clip, clip frames = start..end inclusive — no tracking state leaks between trials of the same video.
