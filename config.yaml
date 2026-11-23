@@ -1,0 +1,70 @@
+# Every tunable number lives here; code reads it via signs.config / api settings.
+paths:
+  raw: data/raw
+  landmarks: data/landmarks
+  labels: data/labels.json
+  split: data/split.json
+  sentence_cache: data/sentence_cache.sqlite
+  mediapipe_models: models/mediapipe
+  champion: models/champion
+
+features:
+  seq_len: 64
+  pose_points: [0, 11, 12, 13, 14, 15, 16, 23, 24]
+
+model:
+  d_model: 192
+  layers: 4
+  heads: 4
+  ff: 384
+  dropout: 0.2
+  num_classes: 60
+
+train:
+  lr: 0.001
+  weight_decay: 0.05
+  warmup_epochs: 5
+  label_smoothing: 0.1
+  batch_size: 64
+  max_epochs: 120
+  patience: 20
+  seed: 42
+  test_signers: [U4, U8]
+  final_epoch_factor: 1.1
+
+mlflow:
+  tracking_uri: http://localhost:5050
+  experiment: bdsl-landmarks
+  model_name: bdsl-landmarks
+  alias: champion
+
+segmenter:
+  rest_line_y: 0.80
+  start_frames: 3
+  end_frames: 12
+  min_sign_frames: 8
+  max_sign_frames: 150
+  sentence_end_frames: 60
+  confidence_threshold: 0.45
+
+llm:
+  host_endpoint: http://localhost:12434/engines/v1
+  container_endpoint: http://model-runner.docker.internal/engines/v1
+  model: ai/qwen3:8B-Q4_K_M
+  temperature: 0.7
+  retry_temperature: 0.3
+  max_tokens: 400
+  timeout_s: 15
+
+tts:
+  model: facebook/mms-tts-ben
+  seed: 42
+
+choosing:
+  confirm_frames: 20
+
+ports:
+  web: 8080
+  api: 8000
+  tts: 8001
+  mlflow: 5050

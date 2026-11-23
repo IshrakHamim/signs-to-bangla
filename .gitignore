@@ -6,3 +6,17 @@ data/*.sqlite
 models/
 mlflow/
 .venv/
+data/sentence_cache.sqlite
+data/demo_cache/
+web/vendor/
+web/models/
+tts/cache/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+*.npz
+*.parquet
+*.onnx
+*.pt
+docs/*.y4m
