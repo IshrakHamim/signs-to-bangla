@@ -20,3 +20,4 @@ __pycache__/
 *.onnx
 *.pt
 docs/*.y4m
+data/video_aspect.json

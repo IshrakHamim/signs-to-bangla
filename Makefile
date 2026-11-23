@@ -18,9 +18,11 @@ landmarks:
 
 train:
 	$(PY) -m signs.train --mode heldout
+	$(PY) -m signs.train --mode final
 
 export:
 	$(PY) -m signs.export
+	$(PY) -m signs.register
 	$(PY) scripts/pull_champion.py
 
 mlflow:

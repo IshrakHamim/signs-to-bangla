@@ -1,12 +1,14 @@
 STATUS: WORKING
-CURRENT_MILESTONE: M3
-NEXT_STEP: M3 — implement features/augment/dataset/model/train, smoke test, hand off held-out training job.
+CURRENT_MILESTONE: M4
+NEXT_STEP: M4 — real-time backend: api/app (FastAPI WS, segmenter, ONNX inference via signs.features.clip_features on models/champion).
 ## Done
 - M0 bootstrap: torch MPS=True, mediapipe OK, MLflow /health OK on :5050, docker models gemma3:4B-Q4_K_M + qwen3:8B-Q4_K_M pulled
 - M1 data: 9,307 clips / 60 words / 18 signers (exact match); labels.json, split.json (val U1,U2; test U4,U8), DATASET_NOTES.md
 - M2 landmarks: 9,307/9,307 clips ok (100%), mean hand_rate 0.870, 665 clips hand_rate<0.5, 15 min on 14 workers; frames/clip median 32 (6–164)
+- M3 model: held-out test U4+U8 acc 0.864 / top5 0.951 (val U1+U2 0.822, best epoch 21, early stop 41); final 18-signer model 24 epochs; ONNX parity 3.3e-6, CPU 0.66 ms p50; registered bdsl-landmarks v2 @champion
 ## Notes for next session
 - Clips are frame ranges inside long videos: data/clips.parquet (clip_id, label, signer, video, start, end inclusive); rebuild with scripts/prepare_data.py.
+- Model input: clip_features(hands,hand_mask,pose,pose_mask,aspect=W/H,seq_len=64) -> (64,281); ONNX in 'features' out 'logits'; models/champion/{model.onnx,labels.json,meta.json}.
 - Landmark npz: hands(T,2,21,3) f16, hand_mask(T,2), pose(T,9,3) f16 (POSE_POINTS), pose_mask(T); raw image coords, unmirrored; slot 0 = image-left hand (signs/features.py assign_hands).
 - Manifest: data/landmarks/manifest.parquet (clip_id,label,signer,n_frames,hand_rate,slot0/1_rate,pose_rate,ok). Failures: logs/landmark_failures.jsonl.
 - MediaPipe models: models/mediapipe/hand_landmarker.task, pose_landmarker_full.task (float16 latest).
