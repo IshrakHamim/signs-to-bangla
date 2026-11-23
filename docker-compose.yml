@@ -1,4 +1,51 @@
+# Signs to Bangla: `docker compose up -d --build` -> http://localhost:8080
+# Before the first build: make web-vendor demo (vendored MediaPipe + demo clips) and models/champion (make export).
 services:
+  web:
+    build: {context: ., dockerfile: web/Dockerfile}
+    ports:
+      - "8080:80"
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: {context: ., dockerfile: api/Dockerfile}
+    environment:
+      TTS_URL: http://tts:8001
+    volumes:
+      - ./data:/app/data          # sentence cache (data/sentence_cache.sqlite) persists on the host
+    models:
+      llm:
+        endpoint_var: LLM_URL
+        model_var: LLM_MODEL
+    depends_on:
+      tts: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+    restart: unless-stopped
+
+  tts:
+    build: {context: ., dockerfile: tts/Dockerfile}
+    volumes:
+      - tts-cache:/cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/tts/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+    restart: unless-stopped
+
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.18.0
     command: >
@@ -17,3 +64,10 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
+models:
+  llm:
+    model: ai/gemma3:4B-Q4_K_M
+
+volumes:
+  tts-cache:

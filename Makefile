@@ -2,7 +2,7 @@
 PY := uv run python
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup data landmarks train export demo api tts tts-model web-vendor web-dev web-dev-stop test-video up down test simulate e2e mlflow
+.PHONY: setup data landmarks train export demo api tts tts-model web-vendor web-dev web-dev-stop test-video up down simulate-dev test simulate e2e mlflow
 
 setup:
 	uv venv --python 3.11
@@ -50,7 +50,8 @@ api:
 mlflow:
 	docker compose up -d mlflow
 
-up:
+# Full stack on http://localhost:8080 (needs models/champion from `make export`).
+up: web-vendor demo
 	docker compose up -d --build
 
 down:
@@ -60,6 +61,9 @@ test:
 	uv run pytest -q
 
 simulate:
+	$(PY) scripts/simulate.py --url ws://localhost:8080/ws/stream --audio-base http://localhost:8080
+
+simulate-dev:
 	$(PY) scripts/simulate.py
 
 e2e:

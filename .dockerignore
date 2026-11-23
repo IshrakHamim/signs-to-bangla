@@ -1,0 +1,11 @@
+# Build context is the repo root; send only what the images need (allowlist).
+*
+!config.yaml
+!src/signs/
+!api/
+!tts/app.py
+!tts/requirements.txt
+!models/champion/
+!web/
+**/__pycache__
+**/*.pyc

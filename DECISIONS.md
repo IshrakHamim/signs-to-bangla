@@ -33,3 +33,7 @@
 - 2026-11-24 docs/screenshot.png kept local (gitignored) — it shows a dataset signer's video frame and BdSLW60 is CC BY-NC-ND (no redistribution).
 - 2026-11-24 Finger choice counts only raised hands (wrist above rest_line_y) so a resting hand is never read as a fist/reset; Demo plays বাবা + চা at 30 fps with 10 lead rest frames (a reset needs rest to re-arm), auto-picks option 1 after 2.5 s; option audio preloaded on sentence_options (speech start 1.3 s -> 0.49 s in headless).
 - 2026-11-24 MediaPipe tries the GPU delegate and falls back to CPU with a console.warn; headless Chromium (SwiftShader) runs ~6 fps, real GPU browsers are expected at 25+.
+- 2026-11-24 Compose publishes only web :8080 and mlflow :5050; api/tts are internal (reached via nginx) — single same-origin entry point, no clash with host `make api`/`make tts`.
+- 2026-11-24 api bind-mounts ./data (sentence cache persists on host, shared with M9 precompute); tts cache is a named volume — cache survives rebuilds.
+- 2026-11-24 nginx template + web/vendor, web/models, web/demo baked into the web image (build fails fast if missing); `make up` runs web-vendor + demo first.
+- 2026-11-24 `make simulate` targets the compose stack (:8080); `make simulate-dev` keeps the host :8000/:8001 variant.
