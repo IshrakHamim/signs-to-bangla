@@ -15,7 +15,9 @@ def client():
     from api.app.llm import LLMClient
     from api.app.main import CFG, app
     from api.app.sentences import SentenceService
+    from api.app.tts_client import TTSClient
     with TestClient(app) as c:
+        app.state.tts = TTSClient(CFG["tts"], url="http://127.0.0.1:9")  # dead TTS -> text-only warning
         # Deterministic: no cache, dead LLM endpoint -> template fallback.
         app.state.sentences = SentenceService(LLMClient(CFG["llm"], url="http://127.0.0.1:9/v1"))
         yield c
@@ -44,6 +46,8 @@ def test_predict_and_websocket_on_demo_clips(client):
         while not events or events[-1].get("state") != "CHOOSING":
             events.append(ws.receive_json())
         ws.send_text(json.dumps({"type": "select", "index": 1}))
-        while events[-1]["type"] != "speak":
+        while not any(e["type"] == "speak" for e in events) or \
+                not any(e.get("source") == "tts" for e in events):
             events.append(ws.receive_json())
     assert check(events, a, b) == []
+    assert "speech unavailable (4/4 failed)" in next(e for e in events if e.get("source") == "tts")["message"]

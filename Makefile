@@ -2,7 +2,7 @@
 PY := uv run python
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup data landmarks train export demo api up down test simulate e2e mlflow
+.PHONY: setup data landmarks train export demo api tts tts-model up down test simulate e2e mlflow
 
 setup:
 	uv venv --python 3.11
@@ -48,3 +48,9 @@ simulate:
 
 e2e:
 	uv run pytest -q tests/test_e2e_browser.py
+
+tts:
+	HF_HUB_OFFLINE=1 uv run uvicorn tts.app:app --port 8001
+
+tts-model:
+	$(PY) -c "from huggingface_hub import snapshot_download; snapshot_download('facebook/mms-tts-ben', local_dir='models/tts/mms-tts-ben', allow_patterns=['*.json','*.safetensors','*.txt','*.model'])"

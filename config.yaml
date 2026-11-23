@@ -59,6 +59,11 @@ llm:
 tts:
   model: facebook/mms-tts-ben
   seed: 42
+  model_dir: models/tts/mms-tts-ben   # TTS_MODEL_DIR overrides (baked into the image at /models)
+  cache_dir: tts/cache                # TTS_CACHE_DIR overrides; <sha1(text)>.wav
+  max_chars: 300
+  host_url: http://localhost:8001     # TTS_URL overrides (compose: http://tts:8001)
+  timeout_s: 10
 
 choosing:
   confirm_frames: 20

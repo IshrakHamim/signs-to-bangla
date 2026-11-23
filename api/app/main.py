@@ -15,19 +15,23 @@ from .inference import Classifier
 from .segmenter import parse_frame
 from .sentences import SentenceService
 from .state import Session
+from .tts_client import TTSClient
 
 log = logging.getLogger("signs.api")
 CFG = load_config()
+BACKGROUND: set[asyncio.Task] = set()  # strong refs to fire-and-forget tasks
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.classifier = Classifier(ROOT / CFG["paths"]["champion"])
     app.state.sentences = SentenceService.from_config(CFG, ROOT)
+    app.state.tts = TTSClient(CFG["tts"])
     warm = asyncio.create_task(app.state.sentences.warm_up())  # load the LLM before the first sentence
     yield
     warm.cancel()
     await app.state.sentences.aclose()
+    await app.state.tts.aclose()
 
 
 app = FastAPI(title="Signs to Bangla", lifespan=lifespan)
@@ -106,7 +110,20 @@ async def stream(ws: WebSocket) -> None:
             log.exception("sentence generation failed")
             await send([{"type": "error", "message": f"sentence generation failed: {e}"}])
             return
-        await send(session.on_options(gen_id, opts))
+        events = session.on_options(gen_id, opts)
+        texts = [o["text"] for ev in events if ev.get("type") == "sentence_options" for o in ev["options"]]
+        presynth = None
+        if texts:  # detached + shielded: audio keeps rendering even if this socket closes
+            presynth = asyncio.create_task(app.state.tts.presynthesise(texts))
+            BACKGROUND.add(presynth)
+            presynth.add_done_callback(BACKGROUND.discard)
+        await send(events)
+        if presynth is not None:
+            res = await asyncio.shield(presynth)
+            if res.failed:  # no silent failures: the page shows text without audio
+                await send([{"type": "error", "source": "tts",
+                             "message": f"speech unavailable ({len(res.failed)}/{len(texts)} failed); "
+                                        "showing text only"}])
 
     await send(session.snapshot())
     try:

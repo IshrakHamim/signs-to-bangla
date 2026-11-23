@@ -63,7 +63,8 @@ async def run(url: str, a: dict, b: dict, timeout: float) -> list[dict]:
 
 
 def check(events: list[dict], a: dict, b: dict) -> list[str]:
-    errors = [f"server error: {e['message']}" for e in events if e["type"] == "error"]
+    # TTS errors are a degraded mode (text without audio), checked separately by check_audio.
+    errors = [f"server error: {e['message']}" for e in events if e["type"] == "error" and e.get("source") != "tts"]
     keys = [key(e) for e in events if key(e) in set(EXPECTED)]
     if keys != EXPECTED:
         errors.append(f"event order {keys} != {EXPECTED}")
@@ -79,23 +80,39 @@ def check(events: list[dict], a: dict, b: dict) -> list[str]:
     return errors
 
 
+def check_audio(events: list[dict], base: str) -> list[str]:
+    """Fetch every option's audio_url from the TTS service (nginx proxies /tts in the full stack)."""
+    import httpx
+    opts = next(e for e in events if e["type"] == "sentence_options")["options"]
+    errors = []
+    for o in opts:
+        r = httpx.get(base.rstrip("/") + o["audio_url"], timeout=10)
+        if r.status_code != 200 or r.content[:4] != b"RIFF" or r.content[8:12] != b"WAVE":
+            errors.append(f"audio_url {o['audio_url'][:40]}... -> HTTP {r.status_code}, not a WAV")
+    return errors
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="ws://localhost:8000/ws/stream")
     ap.add_argument("--a", default="Father")
     ap.add_argument("--b", default="Tea")
     ap.add_argument("--timeout", type=float, default=20.0)
+    ap.add_argument("--audio-base", default="http://localhost:8001", help="where /tts/... lives; '' skips")
     args = ap.parse_args()
     a, b = load_clip(args.a), load_clip(args.b)
     events = asyncio.run(run(args.url, a, b, args.timeout))
     errors = check(events, a, b)
+    if not errors and args.audio_base:
+        errors += check_audio(events, args.audio_base)
     for e in errors:
         print("FAIL:", e)
     if errors:
         sys.exit(1)
     words = [e["word_bn"] for e in events if e["type"] == "word"]
     speak = next(e for e in events if e["type"] == "speak")
-    print(f"OK: words {words} -> spoke {speak['text']!r}")
+    tts_errs = [e["message"] for e in events if e["type"] == "error" and e.get("source") == "tts"]
+    print(f"OK: words {words} -> spoke {speak['text']!r}" + (f" (TTS: {tts_errs[0]})" if tts_errs else ""))
 
 
 if __name__ == "__main__":
