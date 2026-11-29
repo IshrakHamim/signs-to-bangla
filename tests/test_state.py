@@ -6,7 +6,7 @@ from api.app.state import Session, State
 from tests.test_segmenter import NONE, UP
 
 SEG = {"rest_line_y": 0.8, "start_frames": 3, "end_frames": 12, "min_sign_frames": 8,
-       "max_sign_frames": 150, "sentence_end_frames": 60}
+       "max_sign_frames": 150, "sentence_end_frames": 60, "sentence_end_ms": 4000}
 SESS = {"default_aspect": 1.0, "generating_timeout_ms": 8000, "choosing_timeout_ms": 60000,
         "speaking_timeout_ms": 8000}
 
@@ -48,7 +48,7 @@ def answer(s):
 
 def test_full_cycle():
     s, c = make()
-    ev = c.frames(UP, 20) + c.frames(NONE, 20) + c.frames(UP, 20) + c.frames(NONE, 70)
+    ev = c.frames(UP, 20) + c.frames(NONE, 20) + c.frames(UP, 20) + c.frames(NONE, 130)
     assert kinds(ev) == ["SIGNING", "sign_start", "word", "sign_start", "word", "GENERATING"]
     assert s.take_generation_request() is not None and s.take_generation_request() is None
     s._gen_pending = True
@@ -64,7 +64,7 @@ def test_full_cycle():
 
 def test_unclear_word_not_used_and_no_words_returns_to_idle():
     s, c = make(confs=(0.2,))
-    ev = c.frames(UP, 20) + c.frames(NONE, 70)
+    ev = c.frames(UP, 20) + c.frames(NONE, 130)
     assert kinds(ev) == ["SIGNING", "sign_start", "unclear", "IDLE"]
     assert s.take_generation_request() is None
 
@@ -77,7 +77,7 @@ def test_undo_reset_regenerate_and_bad_select():
     assert kinds(s.on_control({"type": "undo"})) == ["IDLE"] and s.words == []
     c.frames(NONE, 3)                                  # re-arm: hands must rest first
     c.frames(UP, 20)
-    c.frames(NONE, 70)
+    c.frames(NONE, 130)
     answer(s)
     assert s.on_control({"type": "select", "index": 9})[0]["type"] == "error"
     assert kinds(s.on_control({"type": "regenerate"})) == ["GENERATING"]
@@ -90,7 +90,7 @@ def test_undo_reset_regenerate_and_bad_select():
 def test_stale_generation_dropped_and_timeouts():
     s, c = make()
     c.frames(UP, 20)
-    c.frames(NONE, 70)
+    c.frames(NONE, 130)
     gen_id, *_ = s.take_generation_request()
     # generator hangs: after generating_timeout_ms the fallback options arrive by themselves
     ev = c.frames(NONE, 250)
@@ -103,7 +103,27 @@ def test_stale_generation_dropped_and_timeouts():
 def test_speaking_timeout():
     s, c = make()
     c.frames(UP, 20)
-    c.frames(NONE, 70)
+    c.frames(NONE, 130)
     answer(s)
     s.on_control({"type": "select", "index": 1})
     assert kinds(c.frames(NONE, 250)) == ["IDLE"]
+
+
+def test_pause_between_words_does_not_end_sentence():
+    """A 3 s think between words (90 frames, > the old 60-frame limit) keeps the sentence open."""
+    s, c = make()
+    ev = c.frames(UP, 20) + c.frames(NONE, 90)
+    assert kinds(ev) == ["SIGNING", "sign_start", "word"] and s.state == State.SIGNING
+    word = next(e for e in ev if e["type"] == "word")
+    assert 3000 < word["sentence_in_ms"] <= 4000         # countdown shown in the UI
+    ev = c.frames(UP, 20) + c.frames(NONE, 130)
+    assert kinds(ev) == ["sign_start", "word", "GENERATING"] and len(s.words) == 2
+
+
+def test_finish_generates_now():
+    s, c = make()
+    assert s.on_control({"type": "finish"})[0]["type"] == "error"   # nothing signed yet
+    c.frames(UP, 20)
+    c.frames(NONE, 15)
+    assert kinds(s.on_control({"type": "finish"})) == ["GENERATING"]
+    assert s.take_generation_request() is not None

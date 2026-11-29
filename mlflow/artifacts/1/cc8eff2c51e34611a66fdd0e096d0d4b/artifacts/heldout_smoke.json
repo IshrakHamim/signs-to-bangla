@@ -1,0 +1,11 @@
+{
+ "mode": "heldout",
+ "run_id": "cc8eff2c51e34611a66fdd0e096d0d4b",
+ "best_epoch": 2,
+ "epochs_run": 2,
+ "best_val_acc": 0.078125,
+ "checkpoint": "models/train/heldout_smoke_best.pt",
+ "test_acc": 0.1238244514106583,
+ "test_top5": 0.27037617554858934,
+ "test_clips": 1276
+}

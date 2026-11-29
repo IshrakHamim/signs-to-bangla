@@ -1,0 +1,14 @@
+{
+ "checkpoint": "models/train/final_best.pt",
+ "opset": 17,
+ "input": "features",
+ "output": "logits",
+ "seq_len": 64,
+ "feat_dim": 281,
+ "num_classes": 60,
+ "parity_max_abs_diff": 3.337860107421875e-06,
+ "parity_ok": true,
+ "argmax_agree": 1.0,
+ "latency_ms_p50": 0.6616249993385281,
+ "latency_ms_p95": 0.778305645508226
+}

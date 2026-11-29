@@ -4,7 +4,9 @@ data/raw/
 data/landmarks/
 data/*.sqlite
 models/
-mlflow/
+# MLflow run history (mlflow/mlflow.db + run artifacts) IS committed as training evidence.
+# Only the logged model weights are ignored (trained on CC BY-NC-ND data, not redistributed).
+mlflow/artifacts/*/models/
 .venv/
 data/sentence_cache.sqlite
 data/demo_cache/

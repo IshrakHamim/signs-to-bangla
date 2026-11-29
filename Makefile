@@ -2,7 +2,11 @@
 PY := uv run python
 export PYTORCH_ENABLE_MPS_FALLBACK := 1
 
-.PHONY: setup data landmarks train export demo api tts tts-model web-vendor web-dev web-dev-stop test-video up down simulate-dev test simulate e2e mlflow
+.PHONY: dev setup data mediapipe-models landmarks train export demo api tts tts-model web-vendor web-dev web-dev-stop test-video up down simulate-dev test simulate e2e mlflow
+
+# One command: start everything, open the app, stream logs. Ctrl+C stops it.
+dev:
+	bash scripts/dev.sh
 
 setup:
 	uv venv --python 3.11
@@ -13,7 +17,15 @@ data:
 	bash scripts/download_data.sh
 	$(PY) scripts/prepare_data.py
 
-landmarks:
+MP_URL := https://storage.googleapis.com/mediapipe-models
+mediapipe-models:
+	mkdir -p models/mediapipe
+	[ -f models/mediapipe/hand_landmarker.task ] || curl -fL -o models/mediapipe/hand_landmarker.task \
+	  $(MP_URL)/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+	[ -f models/mediapipe/pose_landmarker_full.task ] || curl -fL -o models/mediapipe/pose_landmarker_full.task \
+	  $(MP_URL)/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+
+landmarks: mediapipe-models
 	$(PY) scripts/extract_landmarks.py
 
 train:
@@ -28,7 +40,7 @@ export:
 demo:
 	$(PY) scripts/make_demo_sequences.py
 
-web-vendor:
+web-vendor: mediapipe-models
 	bash scripts/vendor_web.sh
 
 # Host dev: nginx in Docker serves web/ on :8080 and proxies to `make api` (:8000) + `make tts` (:8001).

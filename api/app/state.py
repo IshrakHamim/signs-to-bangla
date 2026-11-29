@@ -32,6 +32,8 @@ class Session:
         self.classify = classify
         self.seg = Segmenter(**seg_cfg)
         self.sentence_end_frames = int(seg_cfg.get("sentence_end_frames", 60))
+        self.sentence_end_ms = float(seg_cfg.get("sentence_end_ms", 4000))
+        self.rest_start = 0.0  # timestamp of the first frame of the current rest run
         self.threshold = threshold
         self.aspect = float(session_cfg.get("default_aspect", 16 / 9))
         self.timeouts = {State.GENERATING: session_cfg.get("generating_timeout_ms", 8000),
@@ -95,6 +97,8 @@ class Session:
 
     def _segment(self, frame: Frame) -> list[dict]:
         ev = self.seg.push(frame)
+        if self.seg.rest_run == 1:
+            self.rest_start = frame.t
         events: list[dict] = []
         if ev is not None and ev.kind == "sign_start":
             if self.state == State.IDLE:
@@ -105,9 +109,14 @@ class Session:
         elif ev is not None and ev.kind == "ignored":
             events.append({"type": "sign_ignored", "frames": len(ev.frames)})
         if (self.state == State.SIGNING and not self.seg.active
-                and self.seg.rest_run >= self.sentence_end_frames):
+                and self.seg.rest_run >= self.sentence_end_frames
+                and frame.t - self.rest_start >= self.sentence_end_ms):
             events += self._start_generation() if self.words else self._to_idle()
         return events
+
+    def _remaining_ms(self) -> float:
+        """Time left before the current rest ends the sentence (sent with each word)."""
+        return max(0.0, round(self.sentence_end_ms - (self.now - self.rest_start)))
 
     def _classify(self, frames: list[Frame]) -> list[dict]:
         t0 = time.perf_counter()
@@ -119,7 +128,8 @@ class Session:
                      "latency_ms": latency}]
         self.words.append(best)
         return [{"type": "word", "id": best["id"], "word_bn": best["word_bn"],
-                 "word_en": best["word_en"], "conf": best["conf"], "latency_ms": latency}]
+                 "word_en": best["word_en"], "conf": best["conf"], "latency_ms": latency,
+                 "sentence_in_ms": self._remaining_ms()}]
 
     def on_control(self, msg: dict) -> list[dict]:
         kind = msg.get("type")
@@ -132,6 +142,10 @@ class Session:
             self._gen_pending = False
             self.gen_id += 1  # drop any in-flight generation
             return self._goto(State.SIGNING if self.words else State.IDLE)
+        if kind == "finish":  # "I'm done signing": make sentences now instead of waiting
+            if self.state == State.SIGNING and self.words and not self.seg.active:
+                return self._start_generation()
+            return [{"type": "error", "message": "nothing to finish"}]
         if kind == "regenerate" and self.state == State.CHOOSING:
             self.attempt += 1
             return self._start_generation()

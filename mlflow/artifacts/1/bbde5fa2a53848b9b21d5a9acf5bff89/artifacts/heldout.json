@@ -1,0 +1,11 @@
+{
+ "mode": "heldout",
+ "run_id": "bbde5fa2a53848b9b21d5a9acf5bff89",
+ "best_epoch": 21,
+ "epochs_run": 41,
+ "best_val_acc": 0.8219895287958116,
+ "checkpoint": "models/train/heldout_best.pt",
+ "test_acc": 0.8636363636363636,
+ "test_top5": 0.95141065830721,
+ "test_clips": 1276
+}

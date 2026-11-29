@@ -8,7 +8,8 @@ const REST_LINE_Y = 0.80;       // config.yaml segmenter.rest_line_y (drawn as a
 const DEMO_FPS = 30;
 const DEMO_LEAD_FRAMES = 10;    // rest before the first word (a reset needs rest to re-arm)
 const DEMO_GAP_FRAMES = 20;     // rest between demo words (< end of sentence)
-const DEMO_END_FRAMES = 70;     // rest after the last word (> 60 -> sentence ends)
+const SENTENCE_END_MS = 4000;   // config.yaml segmenter.sentence_end_ms (server decides; this drives the countdown)
+const DEMO_END_FRAMES = 20;     // rest after the last word (ends the sign), then the Demo sends "finish"
 const DEMO_PICK_DELAY_MS = 2500;
 const HAND_LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10],
   [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
@@ -41,6 +42,7 @@ const app = {
   handFrames: 0,          // camera frames with at least one hand (browser test)
   log: [],                // recent server event types (browser test)
   fpsT0: performance.now(),
+  countdownEnd: 0,        // when the current rest will end the sentence (0 = no countdown)
 };
 window.signsApp = app;    // for the browser test and debugging
 
@@ -145,15 +147,19 @@ function onEvent(ev) {
       }
       if (ev.state === "GENERATING") { app.options = []; renderOptions(); }
       if (ev.state !== "CHOOSING") { app.confirmer.reset(); setRing(null, 0); }
+      if (ev.state !== "SIGNING") stopCountdown();
       break;
     }
     case "sign_start":
+      stopCountdown();
+      setStatus(app.state);
       $("spoken").textContent = "";
       break;
     case "word":
       app.words.push({ word_bn: ev.word_bn, word_en: ev.word_en });
       renderWords();
       $("badge-word").textContent = `word ${Math.round(ev.latency_ms)} ms`;
+      if (ev.sentence_in_ms !== undefined) startCountdown(ev.sentence_in_ms);
       break;
     case "unclear":
       flashUnclear(ev.guess_bn);
@@ -211,6 +217,18 @@ function play(url) {
   });
 }
 
+// "Sign the next word, or rest": show how long until the sentence ends.
+function startCountdown(ms) { app.countdownEnd = performance.now() + ms; tickCountdown(); }
+function stopCountdown() { app.countdownEnd = 0; }
+function tickCountdown() {
+  if (!app.countdownEnd || app.state !== "SIGNING") return;
+  const left = Math.max(0, Math.ceil((app.countdownEnd - performance.now()) / 1000));
+  $("status").textContent = `Sign the next word, or rest — sentences in ${left} s · Enter = now`;
+}
+setInterval(tickCountdown, 200);
+
+function finish() { if (app.state === "SIGNING" && app.words.length) send({ type: "finish" }); }
+
 // ------------------------------------------------------------------ actions
 function choose(index) {
   if (app.state !== "CHOOSING" || index < 1 || index > app.options.length) return;
@@ -226,6 +244,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key >= "1" && e.key <= "4") choose(Number(e.key));
   else if (e.key === "5") regenerate();
   else if (e.key === "Escape") resetSession();
+  else if (e.key === "Enter") finish();
   else if (e.key === "Backspace") { e.preventDefault(); send({ type: "undo" }); }
 });
 
@@ -308,6 +327,7 @@ let lastVideoTime = -1;
 function loop() {
   requestAnimationFrame(loop);
   if (!app.camera || !app.hands || video.readyState < 2 || video.currentTime === lastVideoTime) return;
+  if (app.demo?.phase === "playing") return;  // the Demo owns the stream; don't spend frames on detection
   lastVideoTime = video.currentTime;
   const t = performance.now();
   const hr = app.hands.detectForVideo(video, t);
@@ -325,6 +345,7 @@ function loop() {
     drawLandmarks(msg.hands, msg.pose);
     if (app.ws?.bufferedAmount < 1e6) send(msg);
     onFingers(hands, aspect);
+    if (app.countdownEnd && hands.some((h) => h && h[0].y < REST_LINE_Y)) startCountdown(SENTENCE_END_MS);
   }
   app.frames += 1;
   if (t - app.fpsT0 > 1000) {
@@ -361,6 +382,10 @@ async function runDemo() {
   $("spoken").textContent = "";
   banner("Demo: replaying recorded signs " + clips.map((c) => c.word_bn).join(" + "), "info");
   fitCanvas(1280, Math.round(1280 / (clips[0].aspect || 16 / 9)));
+  // Timestamps follow the recording's 30 fps, not the wall clock, so a slow browser
+  // cannot stretch the gap between the demo words into an end of sentence.
+  const t0 = Math.round(performance.now());
+  let i = 0;
   for (let k = 0; k < clips.length; k++) {
     const clip = clips[k];
     const lastPose = clip.frames[clip.frames.length - 1].pose;
@@ -369,11 +394,14 @@ async function runDemo() {
     const frames = lead.concat(clip.frames).concat(Array(k === clips.length - 1 ? DEMO_END_FRAMES : DEMO_GAP_FRAMES).fill(rest));
     for (const f of frames) {
       if (!app.demo) return;
-      send({ t: Math.round(performance.now()), aspect: clip.aspect, hands: f.hands, pose: f.pose });
+      send({ t: Math.round(t0 + (i++ * 1000) / DEMO_FPS), aspect: clip.aspect, hands: f.hands, pose: f.pose });
       drawLandmarks(f.hands, f.pose);
       await sleep(1000 / DEMO_FPS);
     }
   }
+  if (!app.demo) return;
+  send({ type: "finish" });    // don't wait out the rest timer
+  await sleep(300);
   if (!app.demo) return;
   if (app.state === "IDLE") {  // nothing recognised: never leave the Demo hanging
     endDemo();

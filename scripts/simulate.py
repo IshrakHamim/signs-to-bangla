@@ -1,6 +1,6 @@
 """Stream a scripted session to a running API and assert the event order.
 
-clip A, 20 rest frames, clip B, 70 rest frames -> expect 2 words and 4 sentence options,
+clip A, 20 rest frames, clip B, 135 rest frames (> 4 s) -> expect 2 words and 4 sentence options,
 then select 1 -> expect a speak event. Clips come from web/demo (make_demo_sequences.py).
 Usage: uv run python scripts/simulate.py [--url ws://localhost:8000/ws/stream] [--a Father --b Tea]
 """
@@ -31,7 +31,7 @@ def load_clip(word_en: str) -> dict:
 def script(a: dict, b: dict) -> list[dict]:
     """Frame messages with continuous timestamps (30 fps)."""
     rest = lambda clip: {"hands": [None, None], "pose": clip["frames"][-1]["pose"]}  # noqa: E731
-    frames = a["frames"] + [rest(a)] * 20 + b["frames"] + [rest(b)] * 70
+    frames = a["frames"] + [rest(a)] * 20 + b["frames"] + [rest(b)] * 135
     return [{**f, "t": round(i * 1000 / 30, 1), "aspect": a["aspect"]} for i, f in enumerate(frames)]
 
 

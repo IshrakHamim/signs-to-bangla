@@ -44,7 +44,8 @@ segmenter:
   end_frames: 12
   min_sign_frames: 8
   max_sign_frames: 150
-  sentence_end_frames: 60
+  sentence_end_frames: 60     # minimum rest frames before a sentence ends (guards odd timestamps)
+  sentence_end_ms: 4000       # rest this long after the last word -> generate sentences
   confidence_threshold: 0.45
 
 llm:
