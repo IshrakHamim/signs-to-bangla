@@ -20,6 +20,11 @@ server {
         proxy_read_timeout 1h;
     }
     location /tts/ { proxy_pass http://${TTS_UPSTREAM}; proxy_read_timeout 30s; }
+    # The app's own files (index.html, app.js, fingers.js, style.css, demo clips) change with
+    # each build: make the browser revalidate them every load (cheap 304 via ETag). Without
+    # this, Chrome's heuristic cache can keep an old fingers.js next to a new app.js, the ES
+    # module import fails and the page never starts the camera.
+    location / { add_header Cache-Control "no-cache" always; }
     location /vendor/ { expires 7d; }
     location /models/ { expires 7d; }
     location = /healthz { access_log off; return 200 "ok\n"; }
