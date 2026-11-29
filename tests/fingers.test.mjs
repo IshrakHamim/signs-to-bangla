@@ -55,3 +55,36 @@ test("confirmer needs N identical frames and fires once", () => {
   c.push(3);
   assert.equal(c.push(3).confirmed, 3);
 });
+
+// Sideways fist with the thumb pointing up (wrist at the bottom, knuckles facing the camera).
+function thumbsUp(s = 0.1, ox = 0.5, oy = 0.8, thumbUp = true) {
+  const p = new Array(21);
+  const at = (i, x, y) => (p[i] = { x: ox + x * s, y: oy + y * s, z: 0 });
+  at(0, 0, 0);
+  [-0.6, -0.45, -0.3, -0.15].forEach((y, k) => {        // index (top) .. pinky (bottom), curled
+    const b = 5 + 4 * k;
+    at(b, 0.35, y); at(b + 1, 0.6, y); at(b + 2, 0.5, y + 0.05); at(b + 3, 0.35, y + 0.08);
+  });
+  at(1, 0.2, -0.55);
+  if (thumbUp) { at(2, 0.3, -0.8); at(3, 0.32, -1.1); at(4, 0.34, -1.4); }
+  else { at(2, 0.3, -0.7); at(3, 0.45, -0.68); at(4, 0.55, -0.66); }  // thumb tucked across
+  return p;
+}
+
+test("thumbs-up: detected on a sideways fist with the thumb up, either hand", async () => {
+  const { isThumbsUp, anyThumbsUp } = await import("../web/fingers.js");
+  assert.equal(isThumbsUp(thumbsUp()), true);
+  const mirrored = thumbsUp().map((q) => ({ ...q, x: 1 - q.x }));
+  assert.equal(isThumbsUp(mirrored), true);
+  assert.equal(anyThumbsUp([null, thumbsUp()]), true);
+});
+
+test("thumbs-up: not a fist, an open palm, a pointing finger, or thumb down", async () => {
+  const { isThumbsUp, anyThumbsUp } = await import("../web/fingers.js");
+  assert.equal(isThumbsUp(thumbsUp(0.1, 0.5, 0.8, false)), false);   // plain fist
+  assert.equal(isThumbsUp(hand([1, 1, 1, 1], true)), false);          // open palm
+  assert.equal(isThumbsUp(hand([1, 0, 0, 0], false)), false);         // index up
+  const down = thumbsUp().map((q) => ({ ...q, y: 1.6 - q.y }));       // upside down
+  assert.equal(isThumbsUp(down), false);
+  assert.equal(anyThumbsUp([null, null]), false);
+});

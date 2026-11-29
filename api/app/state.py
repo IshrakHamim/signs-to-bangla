@@ -32,7 +32,8 @@ class Session:
         self.classify = classify
         self.seg = Segmenter(**seg_cfg)
         self.sentence_end_frames = int(seg_cfg.get("sentence_end_frames", 60))
-        self.sentence_end_ms = float(seg_cfg.get("sentence_end_ms", 4000))
+        # 0 disables the automatic end of sentence: only "finish" (thumbs-up / Enter) generates.
+        self.sentence_end_ms = float(seg_cfg.get("sentence_end_ms", 0))
         self.rest_start = 0.0  # timestamp of the first frame of the current rest run
         self.threshold = threshold
         self.aspect = float(session_cfg.get("default_aspect", 16 / 9))
@@ -109,13 +110,17 @@ class Session:
         elif ev is not None and ev.kind == "ignored":
             events.append({"type": "sign_ignored", "frames": len(ev.frames)})
         if (self.state == State.SIGNING and not self.seg.active
-                and self.seg.rest_run >= self.sentence_end_frames
-                and frame.t - self.rest_start >= self.sentence_end_ms):
-            events += self._start_generation() if self.words else self._to_idle()
+                and self.seg.rest_run >= self.sentence_end_frames):
+            if not self.words:                      # only unclear/ignored signs: back to idle
+                events += self._to_idle()
+            elif self.sentence_end_ms > 0 and frame.t - self.rest_start >= self.sentence_end_ms:
+                events += self._start_generation()
         return events
 
-    def _remaining_ms(self) -> float:
-        """Time left before the current rest ends the sentence (sent with each word)."""
+    def _remaining_ms(self) -> float | None:
+        """Time left before the current rest ends the sentence (None = waits for "finish")."""
+        if self.sentence_end_ms <= 0:
+            return None
         return max(0.0, round(self.sentence_end_ms - (self.now - self.rest_start)))
 
     def _classify(self, frames: list[Frame]) -> list[dict]:
@@ -142,10 +147,13 @@ class Session:
             self._gen_pending = False
             self.gen_id += 1  # drop any in-flight generation
             return self._goto(State.SIGNING if self.words else State.IDLE)
-        if kind == "finish":  # "I'm done signing": make sentences now instead of waiting
-            if self.state == State.SIGNING and self.words and not self.seg.active:
+        if kind == "finish":  # thumbs-up / Enter: "I'm done signing, make sentences"
+            if self.state == State.SIGNING and self.words:
+                # The gesture itself is above the rest line, so it is an open segment: drop it
+                # (it is not a word) and make the hands rest before the next sign can start.
+                self.seg.reset(armed=False)
                 return self._start_generation()
-            return [{"type": "error", "message": "nothing to finish"}]
+            return [{"type": "error", "message": "sign at least one word first"}]
         if kind == "regenerate" and self.state == State.CHOOSING:
             self.attempt += 1
             return self._start_generation()

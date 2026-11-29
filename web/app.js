@@ -1,14 +1,15 @@
 // Signs to Bangla — webcam -> MediaPipe landmarks (in the browser) -> /ws/stream -> words,
 // sentence options, finger-count choice -> speech. Everything same-origin (nginx proxy).
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from "./vendor/tasks-vision/vision_bundle.mjs";
-import { countMostVisible, FingerConfirmer } from "./fingers.js";
+import { anyThumbsUp, countMostVisible, FingerConfirmer } from "./fingers.js";
 
 const CONFIRM_FRAMES = 20;      // config.yaml choosing.confirm_frames
 const REST_LINE_Y = 0.80;       // config.yaml segmenter.rest_line_y (drawn as a guide only)
 const DEMO_FPS = 30;
 const DEMO_LEAD_FRAMES = 10;    // rest before the first word (a reset needs rest to re-arm)
 const DEMO_GAP_FRAMES = 20;     // rest between demo words (< end of sentence)
-const SENTENCE_END_MS = 4000;   // config.yaml segmenter.sentence_end_ms (server decides; this drives the countdown)
+const THUMBS_FRAMES = 30;       // hold a thumbs-up ~1 s to make sentences
+const SENTENCE_END_MS = 4000;   // only used when config.yaml segmenter.sentence_end_ms > 0 (auto mode countdown)
 const DEMO_END_FRAMES = 20;     // rest after the last word (ends the sign), then the Demo sends "finish"
 const DEMO_PICK_DELAY_MS = 2500;
 const HAND_LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10],
@@ -35,6 +36,7 @@ const app = {
   camera: false,
   demo: null,             // {phase: "playing" | "waiting"} while the Demo runs
   confirmer: new FingerConfirmer(CONFIRM_FRAMES),
+  thumbs: new FingerConfirmer(THUMBS_FRAMES),  // thumbs-up hold while SIGNING
   selectSentAt: 0,
   audio: null,
   preloaded: new Map(),   // option audio_url -> Audio, buffered before the choice
@@ -60,6 +62,7 @@ function setStatus(state) {
   s.dataset.state = state;
   let text = STATUS[state] || state;
   if (state === "CHOOSING") text += app.demo ? " (Demo picks 1…)" : " · 5 = new · fist = reset";
+  if (state === "SIGNING" && app.words.length && !app.demo) text = "Sign the next word · hold 👍 to make sentences";
   s.textContent = text;
 }
 
@@ -107,7 +110,7 @@ function renderOptions(picked = 0, source = "") {
 
 function setRing(count, progress) {
   const ring = $("ring");
-  ring.hidden = count === null || app.state !== "CHOOSING";
+  ring.hidden = count === null || (app.state !== "CHOOSING" && app.state !== "SIGNING");
   $("ring-num").textContent = count ?? "";
   $("ring-fg").style.strokeDashoffset = String(264 * (1 - progress));
 }
@@ -147,7 +150,7 @@ function onEvent(ev) {
       }
       if (ev.state === "GENERATING") { app.options = []; renderOptions(); }
       if (ev.state !== "CHOOSING") { app.confirmer.reset(); setRing(null, 0); }
-      if (ev.state !== "SIGNING") stopCountdown();
+      if (ev.state !== "SIGNING") { stopCountdown(); app.thumbs.reset(); }
       break;
     }
     case "sign_start":
@@ -159,7 +162,8 @@ function onEvent(ev) {
       app.words.push({ word_bn: ev.word_bn, word_en: ev.word_en });
       renderWords();
       $("badge-word").textContent = `word ${Math.round(ev.latency_ms)} ms`;
-      if (ev.sentence_in_ms !== undefined) startCountdown(ev.sentence_in_ms);
+      if (typeof ev.sentence_in_ms === "number") startCountdown(ev.sentence_in_ms);
+      else setStatus(app.state);  // "Sign the next word · hold 👍 to make sentences"
       break;
     case "unclear":
       flashUnclear(ev.guess_bn);
@@ -247,6 +251,14 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Enter") finish();
   else if (e.key === "Backspace") { e.preventDefault(); send({ type: "undo" }); }
 });
+
+// Thumbs-up held for ~1 s while signing = "done, make sentences".
+function onThumbs(hands, aspect) {
+  if (app.state !== "SIGNING" || !app.words.length || app.demo) { app.thumbs.reset(); return; }
+  const { count, progress, confirmed } = app.thumbs.push(anyThumbsUp(hands, aspect) ? "👍" : null);
+  setRing(count, progress);
+  if (confirmed) finish();
+}
 
 function onFingers(hands, aspect) {
   if (app.state !== "CHOOSING" || app.demo) return;
@@ -345,6 +357,7 @@ function loop() {
     drawLandmarks(msg.hands, msg.pose);
     if (app.ws?.bufferedAmount < 1e6) send(msg);
     onFingers(hands, aspect);
+    onThumbs(hands, aspect);
     if (app.countdownEnd && hands.some((h) => h && h[0].y < REST_LINE_Y)) startCountdown(SENTENCE_END_MS);
   }
   app.frames += 1;

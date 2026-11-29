@@ -43,6 +43,7 @@ def test_predict_and_websocket_on_demo_clips(client):
     with client.websocket_connect("/ws/stream") as ws:
         for f in script(a, b):
             ws.send_text(json.dumps(f))
+        ws.send_text(json.dumps({"type": "finish"}))  # thumbs-up: sentences only start on request
         while not events or events[-1].get("state") != "CHOOSING":
             events.append(ws.receive_json())
         ws.send_text(json.dumps({"type": "select", "index": 1}))

@@ -120,6 +120,12 @@ def test_pause_between_words_does_not_end_sentence():
     assert kinds(ev) == ["sign_start", "word", "GENERATING"] and len(s.words) == 2
 
 
+def make_gesture_mode(confs=(0.9, 0.9)):
+    """Default config: sentence_end_ms = 0, sentences only on "finish" (thumbs-up / Enter)."""
+    s = Session(FakeClassifier(confs), {**SEG, "sentence_end_ms": 0}, SESS, 0.45)
+    return s, Clock(s)
+
+
 def test_finish_generates_now():
     s, c = make()
     assert s.on_control({"type": "finish"})[0]["type"] == "error"   # nothing signed yet
@@ -127,3 +133,26 @@ def test_finish_generates_now():
     c.frames(NONE, 15)
     assert kinds(s.on_control({"type": "finish"})) == ["GENERATING"]
     assert s.take_generation_request() is not None
+
+
+def test_gesture_mode_waits_for_finish():
+    """With the default config a long rest never starts sentences: only the gesture does."""
+    s, c = make_gesture_mode()
+    ev = c.frames(UP, 20) + c.frames(NONE, 600)                 # 20 s of rest
+    assert kinds(ev) == ["SIGNING", "sign_start", "word"] and s.state == State.SIGNING
+    assert next(e for e in ev if e["type"] == "word")["sentence_in_ms"] is None
+    c.frames(UP, 20)
+    c.frames(NONE, 20)
+    assert len(s.words) == 2
+    # The thumbs-up is held above the rest line: an open segment that must not become a word.
+    ev = c.frames(UP, 30)
+    assert kinds(ev) == ["sign_start"] and s.seg.active
+    assert kinds(s.on_control({"type": "finish"})) == ["GENERATING"]
+    assert len(s.words) == 2 and not s.seg.active
+    assert kinds(c.frames(NONE, 40)) == []                      # lowering the hand adds nothing
+
+
+def test_gesture_mode_unclear_only_returns_to_idle():
+    s, c = make_gesture_mode(confs=(0.2,))
+    ev = c.frames(UP, 20) + c.frames(NONE, 70)
+    assert kinds(ev) == ["SIGNING", "sign_start", "unclear", "IDLE"]

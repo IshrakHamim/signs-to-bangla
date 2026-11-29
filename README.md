@@ -66,7 +66,7 @@ flowchart LR
 1. **Landmarks:** MediaPipe Hand and Pose Landmarker run in the browser. Only landmarks, never video, go to the server.
 2. **Segmentation:** the API detects when a sign starts and ends (hands above or below a rest line).
 3. **Classification:** the segment is normalised into a body frame (281 features × 64 frames) and classified by the ONNX Transformer in about 1 ms.
-4. **Sentences:** after 4 s of rest (a countdown shows the time left to sign the next word), four Bangla sentences come from an SQLite cache (3,592 of 3,600 single words and word pairs are precomputed) or from the local LLM (`ai/gemma3:4B-Q4_K_M`). Replies are validated, with template fallbacks.
+4. **Sentences:** when you show a **👍 thumbs-up** (held for about 1 s), four Bangla sentences come from an SQLite cache (3,592 of 3,600 single words and word pairs are precomputed) or from the local LLM (`ai/gemma3:4B-Q4_K_M`). Replies are validated, with template fallbacks.
 5. **Speech:** you pick a sentence with 1–4 fingers. `facebook/mms-tts-ben` (VITS, CPU) speaks it. All four options are pre-synthesised, so audio starts in about 0.5 s.
 
 ## Results
@@ -178,11 +178,12 @@ Each run logs 23 parameters, per-epoch `train_loss`, `train_acc`, `lr`, `val_acc
 ## Using the app
 
 1. **Sign a word**, then lower your hands. The Bangla word appears in under 300 ms. You can sign more words.
-2. **Sign the next word within 4 seconds, or rest.** After each word a countdown shows the time left ("sentences in 3 s"). Raising your hands restarts it. When it runs out, four sentence options appear, numbered 1 to 4. Press `Enter` to get them straight away.
-3. **Choose with your fingers.** Hold up 1, 2, 3 or 4 fingers steadily. A ring fills over about 20 frames, then the sentence is shown large and spoken.
+2. **Take your time between words.** Nothing happens until you say you are done, so you can pause as long as you like before the next sign.
+3. **Show a 👍 thumbs-up when you have signed everything.** Hold it for about 1 second, until the ring fills (either hand, thumb pointing up, other fingers curled). Four sentence options appear, numbered 1 to 4. `Enter` does the same.
+4. **Choose with your fingers.** Hold up 1, 2, 3 or 4 fingers steadily. A ring fills over about 20 frames, then the sentence is shown large and spoken.
    - **Open palm (5 fingers):** 4 new options.
    - **Fist (0):** start over.
-4. Keyboard and mouse also work: press `1`–`4` to choose, `5` for new options, `Enter` to finish signing now, `Esc` to reset, `Backspace` to remove the last word, or click a card.
+5. Keyboard and mouse also work: press `1`–`4` to choose, `5` for new options, `Enter` instead of the thumbs-up, `Esc` to reset, `Backspace` to remove the last word, or click a card.
 
 **▶ Demo** replays a recorded landmark sequence (বাবা + চা) through the real pipeline, then picks option 1 and speaks it. It works without a camera.
 

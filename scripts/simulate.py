@@ -1,7 +1,7 @@
 """Stream a scripted session to a running API and assert the event order.
 
-clip A, 20 rest frames, clip B, 135 rest frames (> 4 s) -> expect 2 words and 4 sentence options,
-then select 1 -> expect a speak event. Clips come from web/demo (make_demo_sequences.py).
+clip A, 20 rest frames, clip B, 135 rest frames, then "finish" (what the thumbs-up gesture
+sends) -> expect 2 words and 4 sentence options, then select 1 -> expect a speak event. Clips come from web/demo (make_demo_sequences.py).
 Usage: uv run python scripts/simulate.py [--url ws://localhost:8000/ws/stream] [--a Father --b Tea]
 """
 from __future__ import annotations
@@ -55,6 +55,7 @@ async def run(url: str, a: dict, b: dict, timeout: float) -> list[dict]:
         for f in frames:
             await ws.send(json.dumps(f))
         print(f"-> sent {len(frames)} frames in {time.perf_counter() - t0:.2f} s")
+        await ws.send(json.dumps({"type": "finish"}))  # thumbs-up / Enter
         await wait_for(ws, "sentence_options")
         await wait_for(ws, "state")  # CHOOSING
         await ws.send(json.dumps({"type": "select", "index": 1}))

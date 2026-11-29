@@ -1,12 +1,14 @@
 <div align="center">
 
+<img src="docs/cover_logos.png" alt="Government of Bangladesh, ADB, BRAC University and SICIP logos" width="100%">
+
 # Advanced Training on Semiconductor and ICT Technology, BRAC University
 
 ---
 
 ## Final Capstone Project
 
-**Project Title: Signs to Bangla — Real-Time Bangladeshi Sign Language Recognition with Bangla Sentence Generation and Speech**
+Project Title: Signs to Bangla — Real-Time Bangladeshi Sign Language Recognition with Bangla Sentence Generation and Speech
 
 ---
 
@@ -254,7 +256,7 @@ Test set: **1,276 clips from signers U4 and U8, neither seen in training or vali
 2. **In the browser:** MediaPipe Tasks Vision (WASM/WebGL, the same model files as training) extracts hand and pose landmarks from every frame. Only landmarks, never video, are streamed over a WebSocket to the API.
 3. **Segmentation:** the API's segmenter detects when a sign starts (hands rise above a rest line) and ends (hands rest for 12 frames). The API then applies **the same feature pipeline as training**: body-frame normalisation, 281 features and resampling to 64 frames.
 4. **Classification:** the ONNX Transformer returns the word and its confidence. Predictions below a confidence threshold of 0.45 are ignored.
-5. **Sentence generation:** when the hands have rested for **4 seconds** after the last word, the recognised words go to the sentence service. The pause is measured in milliseconds from the frame timestamps, so it does not depend on the camera frame rate. A countdown on screen shows how long the signer has to start the next word, and pressing Enter generates the sentences straight away. The first version waited only 60 frames (about 2 s at 30 fps). In live testing that ended the sentence before a signer could start a second word, so the pause was lengthened and made time-based. It returns four Bangla sentences, either from an SQLite cache (3,592 of 3,600 single words and ordered word pairs are precomputed) or from a live call to the **Gemma 3 4B** LLM. Replies are validated: JSON format, at most 12 words, and at least 70 % Bangla script. If the LLM fails, template sentences are used instead.
+5. **Sentence generation:** the signer shows a **thumbs-up** (held for about 1 s, with a filling ring as feedback) when all words are signed, or presses Enter. Only then do the recognised words go to the sentence service, and the thumbs-up itself is discarded rather than classified as a word. The first version started generating after a fixed rest of about 2 s. In live testing that was confusing: it often fired before the signer had started the next word, and it was unclear when it would fire. An explicit "done" gesture puts the signer in control. The automatic timer is still available in `config.yaml` (`segmenter.sentence_end_ms`) but is off by default. It returns four Bangla sentences, either from an SQLite cache (3,592 of 3,600 single words and ordered word pairs are precomputed) or from a live call to the **Gemma 3 4B** LLM. Replies are validated: JSON format, at most 12 words, and at least 70 % Bangla script. If the LLM fails, template sentences are used instead.
 6. **Choice and speech:** the signer holds up **1–4 fingers** to pick a sentence (open palm = new options, fist = reset). The app then plays audio from the **MMS-TTS Bangla** service, which pre-synthesises all four options so playback starts quickly.
 7. **Output displayed:** recognised Bangla words with English glosses, four numbered sentence options, the chosen sentence in large text, and live latency badges.
 
@@ -262,11 +264,11 @@ Test set: **1,276 clips from signers U4 and U8, neither seen in training or vali
 
 The UI is a static HTML/CSS/JavaScript single-page app (`web/`) served by **nginx**, with a **FastAPI** backend (REST and WebSocket) and a FastAPI TTS microservice. Plain JavaScript is used instead of Streamlit or Gradio because the app has to run MediaPipe on webcam frames in real time inside the browser.
 
-The left panel shows the camera feed with a landmark overlay and a rest-line guide. The right panel shows the session state, the recognised words, the four sentence options and the spoken sentence. Keyboard (`1`–`4`, `5`, `Enter`, `Esc`, `Backspace`) and mouse controls work alongside the gestures.
+The left panel shows the camera feed with a landmark overlay and a rest-line guide. The right panel shows the session state, the recognised words, the four sentence options and the spoken sentence. Keyboard (`1`–`4`, `5`, `Enter`, `Esc`, `Backspace`) and mouse controls work alongside the gestures: thumbs-up to finish signing, 1–4 fingers to choose, open palm for new options and fist to reset.
 
-![Prediction UI – ready](screenshots/app_home.png)
+![Prediction UI – live webcam](screenshots/app_live.png)
 
-*Figure 6: The app waiting for input, with the camera (here Chromium's synthetic test camera) and the rest-line guide.*
+*Figure 6: The app tracking a live signer on the laptop webcam, with the landmark overlay and the rest-line guide.*
 
 ![Prediction UI – sentence options](screenshots/app_options.png)
 
@@ -274,7 +276,7 @@ The left panel shows the camera feed with a landmark overlay and a rest-line gui
 
 ![Prediction UI – spoken output](screenshots/app_prediction.png)
 
-*Figure 8: Option 1, "বাবা চা খাবে।" ("Father will have tea."), is selected and spoken. Badges show word 5 ms, sentences 1 ms (cache) and speech start 525 ms.*
+*Figure 8: Option 1, "বাবা চা খাবে।" ("Father will have tea."), is selected and spoken. Badges show word 5 ms, sentences 1 ms (cache) and speech start 572 ms.*
 
 ### 5.3 Docker Serving
 

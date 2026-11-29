@@ -45,7 +45,7 @@ segmenter:
   min_sign_frames: 8
   max_sign_frames: 150
   sentence_end_frames: 60     # minimum rest frames before a sentence ends (guards odd timestamps)
-  sentence_end_ms: 4000       # rest this long after the last word -> generate sentences
+  sentence_end_ms: 0          # 0 = sentences only on the thumbs-up gesture (or Enter); >0 = also after this much rest
   confidence_threshold: 0.45
 
 llm:
